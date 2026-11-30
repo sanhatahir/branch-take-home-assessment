@@ -31,6 +31,7 @@ See [local development](docs/local-development.md) to fetch and load data.
 - [Local development and tests](docs/local-development.md)
 - [Manual cloud deployment](docs/deployment.md)
 - [Ingestion, replay, and recovery](docs/operations.md)
+- [Security review and checks](docs/security.md)
 - [Original assessment and Part 1 setup](assessment/README.md)
 
 ## Layout

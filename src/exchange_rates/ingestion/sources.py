@@ -54,7 +54,8 @@ def fetch(url, params):
                     raise RuntimeError("Upstream requested a retry beyond this job's retry budget")
             finally:
                 response.close()
-        delay = max(2**attempt + random.uniform(0, 1), retry_after or 0)
+        # Retry jitter only, never credentials or security tokens.
+        delay = max(2**attempt + random.uniform(0, 1), retry_after or 0)  # nosec B311
         logger.warning("source_retry attempt=%s delay_seconds=%.2f", attempt + 1, delay)
         time.sleep(delay)
 

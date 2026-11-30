@@ -9,3 +9,4 @@
 !database/**
 **/__pycache__/
 **/*.pyc
+database/local-users.sql
