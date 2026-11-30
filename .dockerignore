@@ -1,0 +1,11 @@
+**
+!Dockerfile
+!requirements-production.lock
+!pyproject.toml
+!README.md
+!src/
+!src/**
+!database/
+!database/**
+**/__pycache__/
+**/*.pyc

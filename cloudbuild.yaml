@@ -1,0 +1,16 @@
+# Configure a manual Cloud Build trigger in the Console; this file only builds
+# and stores an image. It never deploys services, jobs, or database changes.
+steps:
+  - name: gcr.io/cloud-builders/docker
+    args:
+      - build
+      - -t
+      - ${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPOSITORY}/exchange:$BUILD_ID
+      - .
+images:
+  - ${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPOSITORY}/exchange:$BUILD_ID
+substitutions:
+  _REGION: us-east4
+  _REPOSITORY: exchange
+options:
+  logging: CLOUD_LOGGING_ONLY

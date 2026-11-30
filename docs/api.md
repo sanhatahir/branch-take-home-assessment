@@ -1,0 +1,47 @@
+# API contract
+
+
+`GET /v1/exchange-rate`
+
+| Query parameter | Meaning |
+| --- | --- |
+| `source_country`, `target_country` | Required uppercase ISO alpha-3 country codes, e.g. `PER`, `AUS` |
+| `requested_date` | Optional `YYYY-MM-DD`, no future dates (UTC) |
+| `source_currency`, `target_currency` | Optional uppercase ISO alpha-3 currency codes |
+
+Countries with multiple currencies require an explicit selection, even if only
+one of those currencies currently has published rates. A selected currency must
+belong to its country. Unknown countries return 404; unavailable rates return
+404; malformed inputs and ambiguous/invalid selections return 422.
+
+The API queries the reporting view for the latest **common publication date** on
+or before `requested_date` (today in UTC if omitted). It never combines rates from
+different dates. A response looks like:
+
+```json
+{
+  "source_country": "PER",
+  "target_country": "AUS",
+  "source_currency": "PEN",
+  "target_currency": "AUD",
+  "rate": "0.4",
+  "requested_date": "2026-01-04",
+  "effective_date": "2026-01-02"
+}
+```
+
+Rates are decimal **strings**, preserving PostgreSQL numeric precision. The rate
+means units of target currency per one source unit. Identity conversions return
+`"1"`; if no published rate exists for that currency, `effective_date` is null.
+Omitting the requested date returns `requested_date: null`.
+
+All application responses include `X-Request-ID`. Database failures and pool
+exhaustion return 503, unexpected failures return 500, with an error code and
+request ID. Cloud Run's own rejected requests happen before FastAPI and won't
+have an application request ID.
+
+`/healthz` checks the process. `/readyz` checks database access and whether rates
+have been loaded, and returns the latest rate date and publication timestamp.
+It reports freshness without assuming every calendar day is a publication day.
+The API uses at most five pooled connections per instance, with a five-second SQL
+timeout and a three-second pool wait.
