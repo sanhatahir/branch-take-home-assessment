@@ -1,58 +1,62 @@
-# Country exchange rates
+# Country Exchange Rates
 
-A FastAPI service and replayable PostgreSQL ingestion pipeline, evolving from the
-Branch data engineering assessment by Sanha Tahir.
+Look up exchange rates between countries using their ISO alpha-3 codes. This
+project by Sanha Tahir includes a FastAPI service, a replayable PostgreSQL
+ingestion pipeline, and the original Branch assessment built with DuckDB.
 
-The demo targets GCP project `exchange-rate-demo` in `us-east4`. Cloud Run IAM
-authenticates API callers. Separate runtime identities and PostgreSQL users serve
-reporting data and publish ingestion updates. Cloud resources are configured
-manually through the Console; the build configuration only produces an image.
+## Try the API in Swagger UI
 
-## Development
+1. From the repository root, start the API and PostgreSQL with Docker Compose.
 
-From the repository root, using Python 3.13:
+   ```powershell
+   docker compose up --build -d
+   ```
+
+2. Load exchange-rate data using the snapshot and replay steps in the
+   [local development guide](docs/local-development.md).
+3. Open [Swagger Docs](http://127.0.0.1:8080/docs), expand
+   `GET /v1/exchange-rate`, and select **Try it out**. Enter `PER` for
+   `source_country` and `AUS` for `target_country`, then select **Execute**.
+
+The response includes the currency pair, the rate in target currency per unit of
+source currency, and the effective publication date. Leave `requested_date` blank
+to use the latest available common publication date. See the
+[API contract](docs/api.md) for currency selection, response fields, and errors.
+
+## How it works
+
+The ingestion pipeline fetches country reference data and USD-based rates, then
+loads them into PostgreSQL. The API calculates cross-rates using source and
+target rates from the same publication date. The GCP deployment uses Cloud Run
+IAM for caller authentication and separate database roles for API reads and
+ingestion writes.
+
+## Development and tests
+
+Use Python 3.13 from the repository root. These commands are for PowerShell.
 
 ```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
+python -m venv .venv-production
+.\.venv-production\Scripts\Activate.ps1
 python -m pip install -r requirements-production.lock
 python -m pip install -e ".[dev]"
 python -m pytest -q
 ```
 
-With Docker available, `docker compose up --build -d` starts the local database,
-initializes its schema and users, and serves the API on localhost:8080.
-See [local development](docs/local-development.md) to fetch and load data.
+The [local development guide](docs/local-development.md) also covers running
+against an existing PostgreSQL server and enabling integration tests.
 
-## Documentation
+## Explore the repository
 
-- [Architecture](docs/architecture.md)
-- [API contract](docs/api.md)
-- [Local development and tests](docs/local-development.md)
-- [Manual cloud deployment](docs/deployment.md)
-- [Ingestion, replay, and recovery](docs/operations.md)
-- [Security review and checks](docs/security.md)
-- [Original assessment and Part 1 setup](assessment/README.md)
+| Path | Contents |
+| --- | --- |
+| [src/exchange_rates/](src/exchange_rates/) | FastAPI service, ingestion commands, and database utilities |
+| [database/](database/) | SQL migrations and permissions |
+| [tests/](tests/) | Application and assessment tests |
+| [assessment/](assessment/) | Original assessment, analysis notebooks, and DuckDB setup |
+| [scripts/](scripts/) | Original DuckDB pipeline |
 
-## Layout
-
-```text
-src/exchange_rates/     API, ingestion, database utilities
-database/migrations/   Ordered, checksum-verified SQL migrations
-database/permissions.sql
-tests/unit/            Application tests with isolated boundaries
-tests/integration/     Disposable PostgreSQL integration tests
-tests/test_*.py        Original Part 1 tests
-docs/                  Application documentation
-assessment/            Original write-up and exploratory notebooks
-scripts/               Preserved Part 1 DuckDB pipeline
-data/                  Ignored local snapshots and warehouse
-```
-
-`pyproject.toml`, `Dockerfile`, `compose.yaml`, and `cloudbuild.yaml` live at the
-repository root. Run build and development commands from here. Application entry
-points are `exchange-api`, `exchange-ingest`, and `exchange-migrate`; their
-equivalent `python -m exchange_rates...` commands are documented in the guides.
-
-The initial SQL migration preserves the schema already applied in Cloud SQL.
-No cloud changes or data reload are needed for this repository reorganization.
+For more detail, see the [architecture](docs/architecture.md),
+[cloud deployment guide](docs/deployment.md),
+[ingestion and recovery runbook](docs/operations.md), and
+[security review](docs/security.md).
