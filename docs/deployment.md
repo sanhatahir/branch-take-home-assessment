@@ -1,8 +1,8 @@
-# Manual Google Cloud deployment
+# Google Cloud deployment
 
 Project: `exchange-rate-demo`. Region: `us-east4`. One user, negligible traffic,
-Cloud Run IAM authentication, approximately $110/month budget target. Nothing in
-this repository automatically creates or deploys cloud resources.
+approximately $110/month budget target. See [automatic API releases](#automatic-api-releases)
+for the routine API release path.
 
 The Part 1 DuckDB scripts remain independently usable. This implementation uses
 the same country and Frankfurter sources but validates a complete snapshot before
@@ -11,7 +11,7 @@ accepting cold starts to reduce idle costs, instead of the proposal's minimum 1.
 
 
 
-This is a guide for the owner to execute later, not an automated deployment.
+The manual steps below document the original cloud setup.
 Review the Console's estimate before creating paid resources. The $110 target is
 not a verified bill or hard cap; Cloud SQL is the main always-on expense. Keep
 the existing project budget alerts. No fixed price is promised here.
@@ -163,3 +163,20 @@ Official references: [Cloud Run authentication](https://docs.cloud.google.com/ru
 [Cloud Run container configuration](https://docs.cloud.google.com/run/docs/configuring/services/containers),
 [job schedules](https://docs.cloud.google.com/run/docs/execute/jobs-on-schedule), and
 [minimum instances](https://docs.cloud.google.com/run/docs/configuring/min-instances).
+
+## Automatic API releases
+
+A push to `main` runs the tests, dependency audit, Bandit, and container build
+in [GitHub Actions](../.github/workflows/tests.yml). After verification, the
+release job publishes the image to Artifact Registry and deploys its digest to
+the existing Cloud Run API. Deployments run one at a time. If `main` advances
+before rollout, the job skips the superseded commit.
+
+Apply the reviewed Terraform deployment-identity changes once to enable this
+workflow. GitHub authenticates through Workload Identity Federation using a
+dedicated deployment account. The identity provider accepts pushes to `main`
+from the repository's test workflow. No service account key is needed.
+
+Terraform manages the service configuration and ignores the API image field
+after creation. The ingestion job retains its independent image pin. The
+manual Cloud Build trigger remains available for manual releases.

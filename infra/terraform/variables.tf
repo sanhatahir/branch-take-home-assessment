@@ -21,7 +21,7 @@ variable "region" {
 variable "api_image" {
   description = "Observed deployed API image; do not change during initial adoption."
   type        = string
-  default     = "us-east4-docker.pkg.dev/exchange-rate-demo/exchange/exchange@sha256:60d768dfad2333eb774e6e134058898c05fefd3fbeb9f4c3317dd0f32613fa36"
+  default     = "us-east4-docker.pkg.dev/exchange-rate-demo/exchange/exchange@sha256:9823c0c93c7b148356be1e30b848e4be400ddbfdfedf9d7f42a2c1bba10edc68"
 }
 
 variable "ingestion_image" {

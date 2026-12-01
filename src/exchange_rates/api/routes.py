@@ -20,13 +20,24 @@ def iso_date(value):
 RequestedDate = Annotated[date, BeforeValidator(iso_date)]
 
 
-@router.get("/healthz")
+@router.get("/health")
+@router.get("/healthz", include_in_schema=False)
 def health():
+    """Check whether the API process can respond to HTTP requests.
+
+    Returns HTTP 200 without querying PostgreSQL.
+    """
     return {"status": "ok"}
 
 
 @router.get("/readyz")
 def ready(request: Request):
+    """Check whether PostgreSQL is reachable and exchange rates have been loaded.
+
+    HTTP 200 includes the latest loaded rate date and the last successful
+    publication timestamp. HTTP 503 means rates are missing or the database
+    check failed. Check the returned dates to judge data freshness.
+    """
     with request.app.state.pool.connection() as conn:
         latest, published = conn.execute("SELECT latest_rate_date, published_at FROM mart.freshness").fetchone()
     if latest is None:

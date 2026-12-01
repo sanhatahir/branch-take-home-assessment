@@ -40,8 +40,14 @@ exhaustion return 503, unexpected failures return 500, with an error code and
 request ID. Cloud Run's own rejected requests happen before FastAPI and won't
 have an application request ID.
 
-`/healthz` checks the process. `/readyz` checks database access and whether rates
-have been loaded, and returns the latest rate date and publication timestamp.
-It reports freshness without assuming every calendar day is a publication day.
+## Health and readiness
+
+| Endpoint | What it checks | Response |
+| --- | --- | --- |
+| `GET /health` | The API process can respond to HTTP requests without querying PostgreSQL. | HTTP 200 with `{"status":"ok"}`. |
+| `GET /readyz` | PostgreSQL is reachable and exchange rates have been loaded. | HTTP 200 with `status`, the newest loaded `latest_rate_date`, and the last successful `published_at` timestamp. HTTP 503 if rates are missing or the database check fails. |
+
+Use the returned dates to judge data freshness. Readiness does not require a
+publication for the current calendar day.
 The API uses at most five pooled connections per instance, with a five-second SQL
 timeout and a three-second pool wait.

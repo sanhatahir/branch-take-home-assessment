@@ -172,6 +172,12 @@ resource "google_cloud_run_v2_service" "api" {
   }
   lifecycle {
     prevent_destroy = true
+    ignore_changes = [
+      client,
+      client_version,
+      template[0].revision,
+      template[0].containers[0].image,
+    ]
   }
 }
 

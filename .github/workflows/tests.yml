@@ -36,3 +36,59 @@ jobs:
       - name: Scan application and pipeline code
         run: python -m bandit -r src scripts
       - run: docker build -t exchange-rate-demo:test .
+
+  deploy-api:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    concurrency:
+      group: exchange-api-production
+      cancel-in-progress: false
+    env:
+      IMAGE: us-east4-docker.pkg.dev/exchange-rate-demo/exchange/exchange
+      WORKLOAD_IDENTITY_PROVIDER: projects/380775681610/locations/global/workloadIdentityPools/github-actions/providers/exchange-api
+      DEPLOY_SERVICE_ACCOUNT: exchange-api-deploy@exchange-rate-demo.iam.gserviceaccount.com
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build release image
+        run: docker build -t "$IMAGE:$GITHUB_SHA-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" .
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ env.WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ env.DEPLOY_SERVICE_ACCOUNT }}
+      - uses: google-github-actions/setup-gcloud@v3
+      - name: Publish image by digest
+        id: image
+        run: |
+          gcloud auth configure-docker us-east4-docker.pkg.dev --quiet
+          tag="$IMAGE:$GITHUB_SHA-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          docker push "$tag"
+          digest=$(docker image inspect --format '{{index .RepoDigests 0}}' "$tag")
+          [[ "$digest" == "$IMAGE@sha256:"* ]]
+          echo "uri=$digest" >> "$GITHUB_OUTPUT"
+      - name: Deploy current main
+        id: deploy
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEPLOY_IMAGE: ${{ steps.image.outputs.uri }}
+        run: |
+          current=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          if [[ "$current" != "$GITHUB_SHA" ]]; then
+            echo "Skipping deployment because main advanced to $current."
+            exit 0
+          fi
+          gcloud run services update exchange-api --image="$DEPLOY_IMAGE" \
+            --project=exchange-rate-demo --region=us-east4 --quiet
+          echo "updated=true" >> "$GITHUB_OUTPUT"
+      - name: Verify deployed API
+        if: steps.deploy.outputs.updated == 'true'
+        run: |
+          for path in health readyz openapi.json; do
+            curl --fail --silent --show-error --retry 3 --max-time 15 \
+              "https://exchange-api-3xzm7xgfmq-uk.a.run.app/$path" > /dev/null
+          done

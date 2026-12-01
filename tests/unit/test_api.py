@@ -113,5 +113,11 @@ def test_safe_errors_with_request_id(client, failure, status, error):
 
 
 def test_health_endpoints(client):
+    response = client.get("/health")
+    assert response.status_code == 200
+    assert response.json() == {"status": "ok"}
     assert client.get("/healthz").status_code == 200
+    paths = client.get("/openapi.json").json()["paths"]
+    assert "/health" in paths
+    assert "/healthz" not in paths
     assert client.get("/readyz").json()["latest_rate_date"] == "2026-01-02"
