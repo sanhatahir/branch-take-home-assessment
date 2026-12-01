@@ -1,6 +1,16 @@
 # Adopted configuration: preserve deployed settings during initial import.
 
+resource "google_cloud_run_v2_job_iam_member" "scheduler_invoker" {
+  project  = google_cloud_run_v2_job.ingestion.project
+  location = google_cloud_run_v2_job.ingestion.location
+  name     = google_cloud_run_v2_job.ingestion.name
+  role     = "roles/run.invoker"
+  member   = "serviceAccount:${google_service_account.scheduler.email}"
+}
+
 resource "google_cloud_scheduler_job" "ingestion" {
+  depends_on = [google_cloud_run_v2_job_iam_member.scheduler_invoker]
+
   attempt_deadline = "180s"
   deletion_policy  = "DELETE"
   name             = "exchange-ingestion-scheduler-trigger-twice-daily"
@@ -15,7 +25,7 @@ resource "google_cloud_scheduler_job" "ingestion" {
     uri         = "https://us-east4-run.googleapis.com/apis/run.googleapis.com/v1/namespaces/exchange-rate-demo/jobs/exchange-ingestion:run"
     oauth_token {
       scope                 = "https://www.googleapis.com/auth/cloud-platform"
-      service_account_email = "exchange-scheduler@exchange-rate-demo.iam.gserviceaccount.com"
+      service_account_email = google_service_account.scheduler.email
     }
   }
   retry_config {

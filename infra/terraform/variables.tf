@@ -29,3 +29,14 @@ variable "ingestion_image" {
   type        = string
   default     = "us-east4-docker.pkg.dev/exchange-rate-demo/exchange/exchange@sha256:60d768dfad2333eb774e6e134058898c05fefd3fbeb9f4c3317dd0f32613fa36"
 }
+
+variable "scheduler_failure_email" {
+  description = "Email address for failed Cloud Scheduler attempts. Set to null to disable the notification channel and alert."
+  type        = string
+  default     = "st.forlearning@gmail.com"
+
+  validation {
+    condition     = var.scheduler_failure_email == null ? true : can(regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$", var.scheduler_failure_email))
+    error_message = "Enter a single email address for scheduler failure notifications."
+  }
+}
