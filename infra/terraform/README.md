@@ -35,6 +35,16 @@ file. Project and region variables validate the existing adoption target. Image
 defaults independently match the deployed API and job digests. Change none of
 these values during adoption.
 
+When updating provider versions, generate checksums for both local Windows and
+GitHub Actions Linux before committing the lock file:
+
+```powershell
+terraform '-chdir=infra/terraform' providers lock '-platform=windows_amd64' '-platform=linux_amd64'
+```
+
+CI initializes with `-lockfile=readonly`; it must already have the Linux content
+checksum so subsequent validation can verify the extracted provider package.
+
 `prevent_destroy` guards protect resource declarations. Removing a declaration
 also removes its lifecycle guard, so continue reviewing every plan. Enabled APIs
 use `disable_on_destroy = false`. IAM resources adopt individual memberships,
