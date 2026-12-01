@@ -60,3 +60,6 @@ For more detail, see the [architecture](docs/architecture.md),
 [cloud deployment guide](docs/deployment.md),
 [ingestion and recovery runbook](docs/operations.md), and
 [security review](docs/security.md).
+
+The [Terraform adoption guide](infra/terraform/README.md) captures the existing
+GCP resources with import-only planning and no automatic infrastructure changes.

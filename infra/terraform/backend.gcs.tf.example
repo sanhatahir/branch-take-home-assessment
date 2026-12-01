@@ -1,0 +1,9 @@
+# Reference only: .example files are not loaded by Terraform.
+# The active backend.tf now uses the owner-created exchange-rate-demo-tfstate.
+# This is a generic reference only; do not enable a second backend block.
+terraform {
+  backend "gcs" {
+    bucket = "REPLACE_WITH_EXISTING_APPROVED_STATE_BUCKET"
+    prefix = "exchange-rate-demo/adoption"
+  }
+}

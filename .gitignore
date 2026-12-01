@@ -26,3 +26,14 @@ build/
 *.egg-info/
 .local-postgres/
 .test-tmp*/
+
+# Terraform local state, plans, provider binaries, and local configuration.
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfplan.json
+*.tfvars
+*.tfvars.json
+crash.log
+crash.*.log
