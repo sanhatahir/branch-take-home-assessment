@@ -175,7 +175,7 @@ before rollout, the job skips the superseded commit.
 Apply the reviewed Terraform deployment-identity changes once to enable this
 workflow. GitHub authenticates through Workload Identity Federation using a
 dedicated deployment account. The identity provider accepts pushes to `main`
-from the repository's test workflow. No service account key is needed.
+from this repository using the GitHub Actions `production` environment. No service account key is needed.
 
 Terraform manages the service configuration and ignores the API image field
 after creation. The ingestion job retains its independent image pin. The

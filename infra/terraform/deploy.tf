@@ -32,7 +32,7 @@ resource "google_iam_workload_identity_pool_provider" "exchange_api" {
     assertion.repository_id == '1444827684' &&
     assertion.ref == 'refs/heads/main' &&
     assertion.event_name == 'push' &&
-    assertion.workflow_ref == 'sanhatahir/branch-take-home-assessment/.github/workflows/tests.yml@refs/heads/main'
+    assertion.environment == 'production'
   CEL
   oidc {
     issuer_uri = "https://token.actions.githubusercontent.com"
