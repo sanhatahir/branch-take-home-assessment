@@ -1,14 +1,16 @@
 # Country Exchange Rates
-Author: Sanha Tahir
-Contact: sanha.tahir@gmail.com
+
+**Author**: Sanha Tahir\
+**Contact**: [sanha.tahir@gmail.com](mailto:sanha.tahir@gmail.com)
 
 Hi!
 
 Thank you for taking the time to look through this project - hope you learn something new or useful!
 
-Look up exchange rates between countries using their ISO alpha-3 codes. This
-project includes a FastAPI service, a replayable PostgreSQL
-ingestion pipeline, and the original Branch assessment built with DuckDB.
+This project came about as part of an application, but pretty soon morphed into a whole thing. The main thing this pipeline answers (end-to-end) is: "On day X, what was the exchange rate between the currencies of two countries?" 
+
+On the whole, the  project includes a FastAPI service, a replayable PostgreSQL
+ingestion pipeline.
 
 ## Try the API in Swagger UI
 
