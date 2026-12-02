@@ -68,6 +68,14 @@ def test_response_and_request_id(client):
     assert result.headers["x-request-id"]
 
 
+def test_normalizes_country_and_currency_codes(client):
+    response = client.get("/v1/exchange-rate", params={"source_country": "usa", "target_country": "UsA",
+                                                    "source_currency": "usd", "target_currency": "uSd"})
+    assert response.status_code == 200
+    assert response.json()["source_country"] == response.json()["target_country"] == "USA"
+    assert response.json()["source_currency"] == response.json()["target_currency"] == "USD"
+
+
 @pytest.mark.parametrize("params,detail", [
     ({"source_country": "BAD", "target_country": "AUS"}, "unknown_country"),
     ({"source_country": "ZZZ", "target_country": "AUS", "source_currency": "AAA"}, "rate_unavailable"),
@@ -79,7 +87,7 @@ def test_not_found(client, params, detail):
 
 
 @pytest.mark.parametrize("params", [
-    {"source_country": "US"}, {"source_country": "USA' OR 1=1"},
+    {"source_country": "US"}, {"source_country": "USA' OR 1=1"}, {"source_country": "uſa"},
     {"requested_date": "2999-01-01"}, {"requested_date": "not-a-date"},
     {"requested_date": "2026-01-02T00:00:00Z"}, {"requested_date": "1767312000"},
     {"source_country": "ZZZ"}, {"source_currency": "AUD"}, {"target_currency": "A"},
