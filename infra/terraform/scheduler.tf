@@ -18,7 +18,7 @@ resource "google_cloud_scheduler_job" "ingestion" {
   project          = var.project_id
   region           = var.region
   schedule         = "0 8,20 * * *"
-  time_zone        = "Etc/UTC"
+  time_zone        = "America/New_York"
   http_target {
     headers     = {}
     http_method = "POST"
