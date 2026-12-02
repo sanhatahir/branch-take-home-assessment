@@ -116,7 +116,8 @@ public internet is compatible with requiring IAM authentication.
 
 Only after the manual backfill and API checks pass, create a schedule for the
 ingestion job using Cloud Run's scheduling integration / Cloud Scheduler. Use
-`0 8,20 * * *`, timezone `Etc/UTC`. Use `exchange-scheduler` as the trigger identity,
+`0 8,20 * * *`, timezone `America/New_York`, for 8 a.m. and 8 p.m. Eastern time.
+Use `exchange-scheduler` as the trigger identity,
 grant it Cloud Run Invoker **on the job**, and use OAuth for the Google Run API's
 job execution endpoint. If creating the Scheduler HTTP target manually, it is:
 
