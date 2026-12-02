@@ -5,9 +5,9 @@
 
 | Query parameter | Meaning |
 | --- | --- |
-| `source_country`, `target_country` | Required uppercase ISO alpha-3 country codes, e.g. `PER`, `AUS` |
+| `source_country`, `target_country` | Required ISO alpha-3 country codes, e.g. `per`, `AUS`. The API normalizes them to uppercase. |
 | `requested_date` | Optional `YYYY-MM-DD`, no future dates (UTC) |
-| `source_currency`, `target_currency` | Optional uppercase ISO alpha-3 currency codes |
+| `source_currency`, `target_currency` | Optional ISO alpha-3 currency codes. The API normalizes them to uppercase. |
 
 Countries with multiple currencies require an explicit selection, even if only
 one of those currencies currently has published rates. A selected currency must

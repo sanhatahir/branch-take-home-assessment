@@ -8,7 +8,11 @@ from pydantic import BeforeValidator
 
 router = APIRouter()
 
-Code = Annotated[str, Query(pattern=r"^[A-Z]{3}$")]
+def uppercase_code(value: str) -> str:
+    return value.upper() if value.isascii() else value
+
+
+Code = Annotated[str, Query(pattern=r"^[A-Za-z]{3}$"), BeforeValidator(uppercase_code)]
 
 
 def iso_date(value):
