@@ -1,5 +1,15 @@
 # API contract
 
+Use this page to ask for an exchange rate between two countries and understand
+the answer. Anyone can try it without signing in.
+
+All current API endpoints are intentionally public over HTTPS and require no
+Google sign-in or identity token. This includes the exchange-rate lookup,
+`/health` and its `/healthz` alias, `/readyz`, Swagger UI at `/docs`, ReDoc at
+`/redoc`, and the OpenAPI schema at `/openapi.json`.
+
+The API uses its own read-only PostgreSQL login for reporting. Database access,
+secrets, ingestion, and deployment each require their own authorized identity.
 
 `GET /v1/exchange-rate`
 

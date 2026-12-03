@@ -1,5 +1,8 @@
 # Observed adoption inventory
 
+This page records how the Google Cloud project was set up when Terraform took
+over managing it. Use it to understand what was already there at the time.
+
 Read-only inventory from `exchange-rate-demo`, November 30, 2026. Metadata only;
 no secret payloads or SQL data were requested. Replan before changes because
 configuration may have changed since this snapshot.

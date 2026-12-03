@@ -1,5 +1,7 @@
 # Local development
 
+Use this guide to run the API and database on your own computer so you can try
+changes before deploying them.
 
 Python 3.13 is the tested version. Runtime versions are pinned in
 `requirements-production.lock`. Install development dependencies in a separate

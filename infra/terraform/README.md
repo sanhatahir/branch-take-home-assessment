@@ -26,7 +26,7 @@ have changed. See [the inventory](inventory.md) for preserved settings and exclu
 | `secrets.tf` | Two secret containers and their reader grants; no payloads |
 | `registry.tf` | Repository and build-account writer membership |
 | `build.tf` | Global manual build trigger |
-| `run.tf` | API, ingestion job, personal API Invoker membership |
+| `run.tf` | Public API service with the Invoker IAM check disabled, ingestion job, and existing personal API Invoker grant |
 | `scheduler.tf` | Existing twice-daily schedule |
 | `imports.tf` | Existing-resource import IDs |
 

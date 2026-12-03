@@ -1,4 +1,15 @@
-# Security review
+# API access and security review
+
+Anyone can look up rates or check whether the API is running. Managing the
+service, running imports, or accessing the database and secrets requires
+permission. This page also records the security checks performed on the project.
+
+All current [API endpoints](api.md) are intentionally public over HTTPS.
+Cloud Run skips the Invoker IAM check for the API service. The runtime uses
+its own read-only PostgreSQL login, and access to the database, secrets,
+ingestion job, and deployment remains subject to their respective permissions.
+
+## November 30, 2026 review
 
 Reviewed November 30, 2026 before pushing the security update.
 
@@ -17,13 +28,12 @@ Reviewed November 30, 2026 before pushing the security update.
   local data, editor settings, tests, and the disposable local-user SQL script.
 - Database requests bind query parameters. Runtime roles are separate, the API
   has reporting-only grants, and credentials are supplied through Secret Manager.
-  Cloud Run IAM enforces caller authentication outside the Python application.
 
 CI now audits the pinned runtime dependencies and runs Bandit in addition to the
 existing tests and Docker build. The local secret audit is not a CI secret scanner.
 The updated application passed 84 tests plus 13 subtests against a disposable
-local PostgreSQL instance. An unauthenticated deployed readiness request returned
-HTTP 403, confirming that request was rejected before reaching the application.
+local PostgreSQL instance. At the time of the review, an anonymous readiness
+request returned HTTP 403 under the earlier access policy.
 
 This review does not audit live cloud IAM policies, private local files, or the
 container operating-system packages. Enable/check Artifact Registry image

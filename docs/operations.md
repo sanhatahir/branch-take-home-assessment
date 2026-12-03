@@ -1,5 +1,7 @@
 # Ingestion and recovery
 
+Use this guide to refresh exchange rates, fill gaps in the data, or recover
+from a failed update.
 
 Runtime commands (also usable as Cloud Run job arguments):
 
