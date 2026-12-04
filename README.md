@@ -17,6 +17,9 @@ Open the [hosted Swagger Docs](https://exchange-api-3xzm7xgfmq-uk.a.run.app/docs
 to try the public demo. Expand `GET /v1/exchange-rate`, select **Try it out**,
 enter `PER` and `AUS` as the source and target countries, and select **Execute**.
 
+All [API endpoints](docs/api.md) are public over HTTPS and require no sign-in.
+Separate permissions govern database access, secrets, ingestion, and deployment.
+
 For a local run:
 
 1. From the repository root, start the API and PostgreSQL with Docker Compose.
@@ -104,7 +107,7 @@ flowchart TD
     GCS -->|Read or replay| Transform
     Transform -->|Upsert in one transaction| Tables
 
-    Customer -->|HTTPS · authenticated request| API
+    Customer -->|Public HTTPS request| API
     API -->|Parameterized query · connection pool| View
     Tables -->|Underlying data| View
     View -->|Rate and effective date| API

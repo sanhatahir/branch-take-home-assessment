@@ -1,5 +1,8 @@
 # Part 1 — Country Exchange-Rate Pipeline
 
+This part shows how the project collects country and currency data, then uses
+it to calculate exchange rates between countries.
+
 [README / setup](README.md) · [Part 2](part2.md)
 
 ## 1. Solution Overview

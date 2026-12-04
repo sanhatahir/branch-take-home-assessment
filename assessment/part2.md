@@ -1,10 +1,12 @@
 # Part 2: Production Design
 
+This part describes the original plan for turning the exchange-rate data
+pipeline into an online service. The deployment guide describes how the
+current public demo is set up.
+
 [Project overview](README.md) · [Part 1 implementation](part1.md)
 
-The [demo implementation guide](../docs/deployment.md) targets
-`exchange-rate-demo` in `us-east4` with Cloud Run IAM authentication and
-minimum API instances of 0 to reduce idle costs.
+See the [deployment guide](../docs/deployment.md) for the current demo setup.
 
 **Production Architecture:**
 

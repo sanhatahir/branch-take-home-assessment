@@ -1,5 +1,8 @@
 # Architecture
 
+This page shows how the pieces fit together. A scheduled job collects and saves
+exchange rates, and the public API reads those rates to answer requests.
+
 The API and ingestion job share one installed Python package, `exchange_rates`,
 and one container image. They use separate commands, Google service accounts,
 and database users.

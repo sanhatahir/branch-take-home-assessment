@@ -1,4 +1,4 @@
-"""Authenticated country cross-rate API. Cloud Run IAM authenticates callers."""
+"""Public country cross-rate API backed by a read-only reporting database role."""
 import logging
 import time
 from contextlib import asynccontextmanager

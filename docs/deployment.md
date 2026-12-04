@@ -1,5 +1,9 @@
 # Google Cloud deployment
 
+Follow this guide to put the exchange-rate API online and keep its data up to
+date. It covers setting up the database, publishing the API, and checking that
+visitors can get a rate.
+
 Project: `exchange-rate-demo`. Region: `us-east4`. One user, negligible traffic,
 approximately $110/month budget target. See [automatic API releases](#automatic-api-releases)
 for the routine API release path.
@@ -87,7 +91,7 @@ Execute once. Inspect logs and verify data in Studio before proceeding. Change
 the stored arguments to `-m`, `exchange_rates.ingestion.cli`, `daily` after the backfill.
 The job's PostgreSQL user cannot create tables: initialize the database first.
 
-### 5. API service and authentication
+### 5. Public API service
 
 Create a Cloud Run **service** from the same image digest in `us-east4`:
 
@@ -95,7 +99,8 @@ Create a Cloud Run **service** from the same image digest in `us-east4`:
 | --- | --- |
 | Name | `exchange-api` |
 | Service account | `exchange-api` |
-| Authentication | Require authentication / IAM |
+| Authentication | Allow public access (Invoker IAM check disabled) |
+| Ingress | All |
 | Billing | Request based |
 | Minimum / maximum instances | 0 / 1 (service-level maximum where offered) |
 | CPU / memory | 1 CPU / 512 MiB initially |
@@ -108,9 +113,11 @@ Create a Cloud Run **service** from the same image digest in `us-east4`:
 
 Leave the image's default command in place. Use a TCP startup probe on port 8080;
 do not configure an HTTP probe that inadvertently exposes sensitive data.
-Grant your Google account **Cloud Run Invoker on this service**. Do not grant
-`allUsers` or disable the IAM invoker check. Using the HTTPS service URL from the
-public internet is compatible with requiring IAM authentication.
+All [API endpoints](api.md) are intentionally public over HTTPS, including health,
+readiness, and interactive documentation. Callers need no identity token or
+Invoker role. The service uses its own runtime identity and read-only database
+login. Cloud IAM and database permissions still govern access to secrets,
+PostgreSQL, ingestion, and deployment.
 
 ### 6. Schedule and observe
 
@@ -127,7 +134,8 @@ Body: {}
 OAuth scope: https://www.googleapis.com/auth/cloud-platform
 ```
 
-OAuth here is distinct from the identity token used to call the customer API.
+The scheduler uses OAuth to start the ingestion job. Public API requests do not
+require a token.
 Successful submission means the job execution was accepted, not that ingestion
 finished. Inspect Cloud Run execution status and logs separately. Create a failed
 execution alert for the job and API 5xx alerts in Monitoring; validate the email
@@ -137,20 +145,21 @@ implemented by this repository.
 
 ### 7. Smoke checks and rollback
 
-Use Cloud Run's authenticated test tools or a fresh identity token in a local
-PowerShell request:
+Verify the public endpoints from PowerShell without credentials.
 
 ```powershell
 $apiUrl = 'YOUR_CLOUD_RUN_HTTPS_URL'
-$token = gcloud auth print-identity-token
-Invoke-RestMethod -Uri "$apiUrl/readyz" -Headers @{ Authorization = "Bearer $token" }
-Invoke-RestMethod -Uri "$apiUrl/v1/exchange-rate?source_country=PER&target_country=AUS" `
-  -Headers @{ Authorization = "Bearer $token" }
+Invoke-RestMethod -Uri "$apiUrl/health"
+Invoke-RestMethod -Uri "$apiUrl/healthz"
+Invoke-RestMethod -Uri "$apiUrl/readyz"
+Invoke-RestMethod -Uri "$apiUrl/openapi.json"
+Invoke-RestMethod -Uri "$apiUrl/v1/exchange-rate?source_country=PER&target_country=AUS"
 ```
 
-Check that a request **without** a token is rejected by Cloud Run, and that your
-authenticated request returns rates. Check USD, same-currency, unknown-country,
-ambiguous-currency, malformed-date, and historical weekend cases. Confirm that
+Open `/docs` and `/redoc` in a browser and confirm they load without sign-in.
+Confirm the rate request returns a rate and effective date. Check USD,
+same-currency, unknown-country, ambiguous-currency, malformed-date, and
+historical weekend cases. Confirm that
 two executions don't duplicate rows and that new raw objects appear in GCS.
 
 To roll back code, route API traffic to the previous working revision and set the
@@ -158,7 +167,7 @@ job back to its prior image digest. Failed ingestion transactions already roll
 back automatically. Code rollback doesn't reverse a database migration: future
 schema migrations must preserve compatibility or have a separate recovery plan.
 
-Official references: [Cloud Run authentication](https://docs.cloud.google.com/run/docs/authenticating/developers),
+Official references: [Cloud Run public access](https://docs.cloud.google.com/run/docs/authenticating/public),
 [Cloud SQL connections](https://docs.cloud.google.com/sql/docs/postgres/connect-run),
 [Cloud SQL Studio](https://docs.cloud.google.com/sql/docs/postgres/manage-data-using-studio),
 [Cloud Run container configuration](https://docs.cloud.google.com/run/docs/configuring/services/containers),
